@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
@@ -24,9 +25,13 @@ namespace Soenneker.Blazor.Quill;
 [JsonSerializable(typeof(decimal))]
 internal partial class InteropJsonContext : JsonSerializerContext
 {
-    internal static JsonSerializerOptions WithContext(JsonSerializerContext? additionalContext)
+    private static readonly ConditionalWeakTable<JsonSerializerContext, JsonSerializerOptions> _optionsByContext = new();
+
+    internal static JsonSerializerOptions WithContext(JsonSerializerContext? additionalContext) =>
+        additionalContext is null ? Default.Options : _optionsByContext.GetValue(additionalContext, CreateOptions);
+
+    private static JsonSerializerOptions CreateOptions(JsonSerializerContext additionalContext)
     {
-        if (additionalContext is null) return Default.Options;
         var options = new JsonSerializerOptions(Default.Options)
         {
             TypeInfoResolver = JsonTypeInfoResolver.Combine(Default, additionalContext)
