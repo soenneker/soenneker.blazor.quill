@@ -16,14 +16,12 @@ internal static class QuillAssetUtil
 
     public static string? GetStylePath(string? theme, bool useCdn = true)
     {
-        if (string.IsNullOrWhiteSpace(theme))
-            return null;
+        if (string.Equals(theme, "snow", System.StringComparison.OrdinalIgnoreCase))
+            return useCdn ? _cdnSnowStylePath : _localSnowStylePath;
 
-        return theme.ToLowerInvariant() switch
-        {
-            "snow" => useCdn ? _cdnSnowStylePath : _localSnowStylePath,
-            "bubble" => useCdn ? _cdnBubbleStylePath : _localBubbleStylePath,
-            _ => null
-        };
+        if (string.Equals(theme, "bubble", System.StringComparison.OrdinalIgnoreCase))
+            return useCdn ? _cdnBubbleStylePath : _localBubbleStylePath;
+
+        return null;
     }
 }

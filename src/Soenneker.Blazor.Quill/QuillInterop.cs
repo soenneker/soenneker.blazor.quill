@@ -23,6 +23,11 @@ namespace Soenneker.Blazor.Quill;
 /// <inheritdoc cref="IQuillInterop"/>
 public sealed class QuillInterop : IQuillInterop
 {
+    private static readonly QuillOptions _defaults = new();
+    private static readonly object _defaultPayload = JsonSerializer.SerializeToElement(_defaults, InteropJsonContext.Default.QuillOptions);
+    private static readonly object _enabled = true;
+    private static readonly object _disabled = false;
+
     private const string _modulePath = "_content/Soenneker.Blazor.Quill/js/quillinterop.min.js";
     private const string _quillVariable = "Quill";
 
@@ -78,7 +83,7 @@ public sealed class QuillInterop : IQuillInterop
 
         using (source)
         {
-            var options = new QuillOptions();
+            QuillOptions options = _defaults;
 
             await _scriptInitializer.Init(options.UseCdn, linked);
             await _moduleInitializer.Init(linked);
@@ -93,7 +98,7 @@ public sealed class QuillInterop : IQuillInterop
 
         using (source)
         {
-            options ??= new QuillOptions();
+            options ??= _defaults;
 
             await _scriptInitializer.Init(options.UseCdn, linked);
             await _moduleInitializer.Init(linked);
@@ -101,7 +106,8 @@ public sealed class QuillInterop : IQuillInterop
 
             IJSObjectReference module = await _moduleImportUtil.GetContentModuleReference(_modulePath, linked);
             await module.InvokeVoidWithContextAsync("create", linked, elementId, dotNetReference,
-                JsonSerializer.SerializeToElement(options, (JsonTypeInfo<QuillOptions>)_jsonOptions.GetTypeInfo(typeof(QuillOptions))));
+                ReferenceEquals(options, _defaults) ? _defaultPayload :
+                    JsonSerializer.SerializeToElement(options, (JsonTypeInfo<QuillOptions>)_jsonOptions.GetTypeInfo(typeof(QuillOptions))));
         }
     }
 
@@ -189,7 +195,7 @@ public sealed class QuillInterop : IQuillInterop
         using (source)
         {
             IJSObjectReference module = await _moduleImportUtil.GetContentModuleReference(_modulePath, linked);
-            await module.InvokeVoidWithContextAsync("enable", linked, elementId, enabled);
+            await module.InvokeVoidWithContextAsync("enable", linked, elementId, enabled ? _enabled : _disabled);
         }
     }
 
