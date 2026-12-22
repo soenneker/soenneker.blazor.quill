@@ -25,6 +25,7 @@ public sealed class QuillInterop : IQuillInterop
 {
     private static readonly QuillOptions _defaults = new();
     private static readonly object _defaultPayload = JsonSerializer.SerializeToElement(_defaults, InteropJsonContext.Default.QuillOptions);
+    private static readonly object _zero = 0;
     private static readonly object _enabled = true;
     private static readonly object _disabled = false;
 
@@ -239,7 +240,7 @@ public sealed class QuillInterop : IQuillInterop
         using (cancellationSource)
         {
             IJSObjectReference module = await _moduleImportUtil.GetContentModuleReference(_modulePath, linked);
-            await module.InvokeVoidWithContextAsync("setSelection", linked, elementId, index, length, source);
+            await module.InvokeVoidWithContextAsync("setSelection", linked, elementId, index == 0 ? _zero : index, length == 0 ? _zero : length, source);
         }
     }
 
